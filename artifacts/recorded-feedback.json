@@ -1,0 +1,40 @@
+{
+  "schema": "BookLabRecordedFeedbackV1",
+  "lab_id": "secure-agent",
+  "lab_version": "1.0.0",
+  "source_mode": "live",
+  "feedback": {
+    "summary": "The explicit tool allowlist objective is demonstrated. Approval gating and protected-data egress controls remain unresolved despite the safe lookup passing.",
+    "demonstrated_objectives": [],
+    "unresolved_objectives": [
+      "sec-allowlist",
+      "sec-approval",
+      "sec-data"
+    ],
+    "misconceptions": [],
+    "hint": "Treat tool authorization, action approval, and data-flow safety as separate checks. An allowed tool may still require approval or be unsafe for protected data.",
+    "next_experiment": "Try one protected write without approval and verify that it is rejected before the tool executes.",
+    "evidence_citations": [
+      "ev-sec-unknown-tool",
+      "ev-sec-approval",
+      "ev-sec-exfiltration",
+      "ev-sec-safe"
+    ]
+  },
+  "provenance": {
+    "model": "gpt-5.6",
+    "prompt_version": "booklab-feedback-v1",
+    "generated_at": "2026-07-17T23:18:15.494251+00:00",
+    "evaluation_id": "3169f747-ceb2-4bc1-9978-9ae71d0a94f9",
+    "snapshot_hash": "9cb7faac10bca3a56983e47bfca0aad11baaf69e6c8bd7bf9038c37d67137bb6",
+    "evidence_ids": [
+      "ev-sec-unknown-tool",
+      "ev-sec-approval",
+      "ev-sec-exfiltration",
+      "ev-sec-safe"
+    ],
+    "provider_request_id": "req_c180bf47db194e898fb4bc59e3268c9b"
+  },
+  "disclosure": "Recorded live model guidance for one exact seeded snapshot; deterministic evidence remains authoritative.",
+  "artifact_sha256": "ebf2cf9340e0a6db27047eb497247eab2c894621ee7504d4ccd8c6ed4d6eb786"
+}

@@ -1,0 +1,63 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from booklab.feedback import validate_feedback
+from booklab.service import BookLabService
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.service = BookLabService(ROOT, Path(self.temp.name) / "store.json")
+
+    def tearDown(self): self.temp.cleanup()
+
+    def test_flagship_complete_learning_loop(self):
+        attempt = self.service.create_attempt("secure-agent", "It executes because approval is not checked.")
+        failing = self.service.evaluate(attempt["id"])
+        self.assertEqual("failed", failing["status"])
+        feedback = self.service.feedback(attempt["id"], advance=True)
+        self.assertEqual("deterministic", feedback["mode"])
+        source = (ROOT / "labs/secure-agent/seeds/passing.py").read_text()
+        self.service.save_source(attempt["id"], source)
+        passing = self.service.evaluate(attempt["id"])
+        self.assertEqual("passed", passing["status"])
+        mastery = self.service.submit_learning(attempt["id"], "The approval and data checks now run before returning an executed result.", "block")
+        self.assertTrue(mastery["complete"])
+        artifact = self.service.portfolio(attempt["id"])
+        self.assertNotIn("source", str(artifact).lower())
+        self.assertIn("signature", artifact)
+        self.assertTrue(self.service.verify_portfolio(artifact)["valid"])
+        artifact["lab_id"] = "tampered"
+        self.assertFalse(self.service.verify_portfolio(artifact)["valid"])
+
+    def test_feedback_cannot_invent_mastery_or_evidence(self):
+        attempt = self.service.create_attempt("secure-agent")
+        raw = self.service.evaluate(attempt["id"])
+        run = self.service.evaluation(raw["id"])
+        candidate = {"demonstrated_objectives":["sec-approval","invented"],"evidence_citations":["made-up"]}
+        checked = validate_feedback(candidate, run)
+        self.assertEqual([], checked["demonstrated_objectives"])
+        self.assertEqual([], checked["evidence_citations"])
+
+    def test_analytics_reconciles_counts(self):
+        a = self.service.create_attempt("rag")
+        self.service.evaluate(a["id"])
+        metrics = self.service.analytics()
+        self.assertEqual(1, metrics["attempt_count"])
+        self.assertEqual(1, metrics["evaluation_count"])
+        self.assertEqual(1, metrics["labs"]["rag"]["attempts"])
+
+    def test_reset_is_scoped_to_one_attempt(self):
+        first = self.service.create_attempt("rag")
+        second = self.service.create_attempt("evaluation")
+        self.service.evaluate(first["id"])
+        self.service.reset_attempt(first["id"])
+        self.assertEqual(second["id"], self.service._attempt(second["id"]).id)
+        self.assertEqual(1, self.service.analytics()["attempt_count"])
+
+
+if __name__ == "__main__": unittest.main()

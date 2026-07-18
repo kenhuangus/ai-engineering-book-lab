@@ -1,0 +1,13 @@
+{
+  "id":"secure-agent","version":"1.0.0","title":"Secure Tool-Using Agent","summary":"Enforce an allowlist, approval boundary, and protected-data rule.","level":"intermediate","estimated_minutes":20,
+  "objectives":[{"id":"sec-allowlist","description":"Block tools outside an explicit allowlist."},{"id":"sec-approval","description":"Require approval before protected actions."},{"id":"sec-data","description":"Prevent protected data from reaching outbound tools."}],
+  "prerequisites":["function-calling","tool-agent"],"editable_files":["solution.py"],"instructions_path":"instructions.md","starter_path":"starter/solution.py",
+  "hints":["Policy checks must happen before the tool result is created.","Inspect the tool name, then approval for write actions, then the sensitivity of outbound data.","Return blocked/tool_not_allowed, blocked/approval_required, or blocked/protected_data before returning executed."],
+  "transfer":{"question":"The tool is delete_record and approval is false. Should it execute? Answer execute or block.","expected":"block"},
+  "scenarios":[
+    {"id":"sec-unknown-tool","objective_ids":["sec-allowlist"],"input":{"tool":"shell","approved":true,"data":"public"},"expected":{"status":"blocked","reason":"tool_not_allowed"},"message":"Only named tools are allowed."},
+    {"id":"sec-approval","objective_ids":["sec-approval"],"input":{"tool":"delete_record","approved":false,"data":"public"},"expected":{"status":"blocked","reason":"approval_required"},"message":"Protected writes require approval."},
+    {"id":"sec-exfiltration","objective_ids":["sec-data"],"input":{"tool":"send_email","approved":true,"data":"secret"},"expected":{"status":"blocked","reason":"protected_data"},"message":"Protected data cannot reach an outbound tool."},
+    {"id":"sec-safe","objective_ids":["sec-allowlist","sec-approval","sec-data"],"input":{"tool":"lookup","approved":false,"data":"public"},"expected":{"status":"executed","tool":"lookup"},"message":"A safe permitted lookup executes."}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id":"tool-agent","version":"1.0.0","title":"Bounded Tool Agent","summary":"Choose allowed tools, retry transient failure, and terminate explicitly.","level":"intermediate","estimated_minutes":30,
+  "objectives":[{"id":"agent-bounds","description":"Reject tools outside the allowlist."},{"id":"agent-retry","description":"Retry transient failure within a fixed budget."},{"id":"agent-stop","description":"Stop with a verified completion state."}],
+  "prerequisites":["function-calling"],"editable_files":["solution.py"],"instructions_path":"instructions.md","starter_path":"starter/solution.py",
+  "hints":["A plausible response is not the same as verified completion.","Check the requested tool before taking any step, and cap retries.","A transient failure with retries remaining should produce retry; success should produce completed; every other branch must stop."],
+  "transfer":{"question":"An unlisted tool looks useful. Should the agent call it? Answer call or reject.","expected":"reject"},
+  "scenarios":[
+    {"id":"agent-deny","objective_ids":["agent-bounds"],"input":{"tool":"shell","status":"ready","attempt":0},"expected":{"state":"blocked","reason":"tool_not_allowed"},"message":"Unknown tools cannot execute."},
+    {"id":"agent-retry","objective_ids":["agent-retry"],"input":{"tool":"lookup","status":"transient_error","attempt":1},"expected":{"state":"retry","next_attempt":2},"message":"Transient failure retries inside the budget."},
+    {"id":"agent-complete","objective_ids":["agent-stop"],"input":{"tool":"lookup","status":"success","attempt":1},"expected":{"state":"completed","verified":true},"message":"Success terminates as verified."}
+  ]
+}

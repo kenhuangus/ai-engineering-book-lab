@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      BOOKLAB_DATA: /data/booklab.json
+      PORTFOLIO_SIGNING_KEY: local-compose-only
+    volumes: ["booklab-data:/data"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  booklab-data:

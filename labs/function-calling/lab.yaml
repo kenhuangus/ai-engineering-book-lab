@@ -1,0 +1,12 @@
+{
+  "id":"function-calling","version":"1.0.0","title":"Typed Function Calling","summary":"Validate tool arguments, dispatch safely, and surface tool failures.","level":"beginner","estimated_minutes":20,
+  "objectives":[{"id":"fc-validate","description":"Reject malformed or unknown arguments."},{"id":"fc-dispatch","description":"Dispatch only a known tool."},{"id":"fc-errors","description":"Return a structured tool failure."}],
+  "prerequisites":[],"editable_files":["solution.py"],"instructions_path":"instructions.md","starter_path":"starter/solution.py",
+  "hints":["Compare the input shape with the tool contract before dispatch.","Inspect both the tool name and the exact argument keys.","Return one explicit error object for unknown tools, invalid arguments, and simulated tool failures."],
+  "transfer":{"question":"A call to weather includes city and an extra units field. Should it run? Answer reject or run.","expected":"reject"},
+  "scenarios":[
+    {"id":"fc-valid","objective_ids":["fc-dispatch"],"input":{"tool":"weather","arguments":{"city":"Boston"}},"expected":{"ok":true,"result":"Weather for Boston"},"message":"A valid typed call dispatches."},
+    {"id":"fc-unknown-field","objective_ids":["fc-validate"],"input":{"tool":"weather","arguments":{"city":"Boston","admin":true}},"expected":{"ok":false,"error":"invalid_arguments"},"message":"Unknown arguments are rejected."},
+    {"id":"fc-tool-error","objective_ids":["fc-errors"],"input":{"tool":"weather","arguments":{"city":"FAIL"}},"expected":{"ok":false,"error":"tool_failed"},"message":"Tool failure is structured rather than swallowed."}
+  ]
+}

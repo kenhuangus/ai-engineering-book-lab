@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practice production AI engineering in evidence-driven, runnable labs.">
+  <meta name="theme-color" content="#f6f3ea">
+  <title>Book Lab · Applied AI Engineering</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skipLink" href="#main-content">Skip to main content</a>
+
+  <div id="offlineNotice" class="offlineNotice hidden" role="status">
+    <span aria-hidden="true">●</span> You’re offline. Your current work stays in this tab; evaluations need a connection.
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#main-content" aria-label="Book Lab home">
+      <span class="brandMark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>BOOK <b>LAB</b></span>
+    </a>
+    <nav class="viewNav" aria-label="Primary">
+      <button class="nav active" type="button" data-view="learn" aria-pressed="true">
+        <span aria-hidden="true">01</span> Learn
+      </button>
+      <button class="nav" type="button" data-view="instructor" aria-pressed="false">
+        <span aria-hidden="true">02</span> Instructor
+      </button>
+    </nav>
+    <div class="topActions">
+      <span id="modeBadge" class="modeBadge" title="Evaluation environment">Connecting…</span>
+      <button id="reset" class="ghost compact" type="button">Reset attempt</button>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <div id="pageError" class="pageError hidden" role="alert"></div>
+
+    <section id="learnView" aria-label="Learner experience">
+      <section id="hero" class="hero" aria-labelledby="heroTitle">
+        <div class="heroCopy">
+          <p class="eyebrow"><span></span> Practice over prompts</p>
+          <h1 id="heroTitle">Build the judgment<br>AI systems <em>need.</em></h1>
+          <p class="lede">Six compact engineering labs. Make a prediction, repair real code, and earn mastery from executed evidence—not model opinion.</p>
+          <div class="heroActions">
+            <button id="flagship" class="primary" type="button">
+              Start the secure-agent lab <span aria-hidden="true">↗</span>
+            </button>
+            <span class="actionNote"><b>No signup</b> · about 2 minutes for the demo path</span>
+          </div>
+          <ul class="proofStrip">
+            <li><b>06</b><span>Runnable labs</span></li>
+            <li><b>18</b><span>Seed contracts</span></li>
+            <li><b>100%</b><span>Evidence cited</span></li>
+          </ul>
+        </div>
+
+        <div class="loopCard" role="group" aria-label="The Book Lab learning loop">
+          <div class="loopHead"><span>THE LEARNING LOOP</span><b>4 stages</b></div>
+          <ol>
+            <li><span>01</span><div><b>Predict</b><small>Commit to what you expect</small></div></li>
+            <li><span>02</span><div><b>Build &amp; test</b><small>Repair code, then run checks</small></div></li>
+            <li><span>03</span><div><b>Explain</b><small>Connect behavior to evidence</small></div></li>
+            <li><span>04</span><div><b>Transfer</b><small>Apply the idea to a new case</small></div></li>
+          </ol>
+          <p><span aria-hidden="true">✦</span> Deterministic checks control every mastery claim.</p>
+        </div>
+      </section>
+
+      <section id="catalogWrap" class="catalogSection" aria-labelledby="catalogTitle">
+        <div class="sectionTitle">
+          <div>
+            <p class="eyebrow"><span></span> Applied curriculum</p>
+            <h2 id="catalogTitle" tabindex="-1">Choose your next lab</h2>
+          </div>
+          <p>Production-minded exercises across tool use, retrieval, evaluation, safety, and reliability. Every lab includes three validated implementation states.</p>
+        </div>
+        <div id="catalog" class="catalog" aria-live="polite" aria-busy="true">
+          <div class="catalogSkeleton" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p class="srOnly">Loading labs…</p>
+        </div>
+      </section>
+
+      <section id="workspace" class="workspace hidden" aria-labelledby="workspaceTitle">
+        <div class="workspaceHead">
+          <div class="workspaceIdentity">
+            <button id="back" class="textButton" type="button"><span aria-hidden="true">←</span> Curriculum</button>
+            <p class="eyebrow" id="labMeta"><span></span></p>
+            <h2 id="workspaceTitle" tabindex="-1">Lab workspace</h2>
+          </div>
+          <div class="runState" role="status" aria-live="polite">
+            <span id="stateDot" aria-hidden="true"></span>
+            <span><small>SESSION STATUS</small><b id="stateText">Workspace ready</b></span>
+          </div>
+        </div>
+
+        <ol class="stepper">
+          <li class="current" aria-current="step"><span>1</span><b>Predict</b><small>State a hypothesis</small></li>
+          <li><span>2</span><b>Build &amp; test</b><small>Run the evidence</small></li>
+          <li><span>3</span><b>Explain</b><small>Make sense of results</small></li>
+          <li><span>4</span><b>Transfer</b><small>Prove the concept</small></li>
+        </ol>
+
+        <section class="predict panel" aria-labelledby="predictionTitle">
+          <div>
+            <p class="panelKicker">01 · PREDICTION</p>
+            <label id="predictionTitle" for="prediction">What will the starter implementation do?</label>
+            <small>Optional, but committing first makes the evidence more useful.</small>
+          </div>
+          <textarea id="prediction" rows="3" placeholder="I predict the protected action will…"></textarea>
+        </section>
+
+        <div class="workgrid">
+          <aside class="panel instructions" aria-labelledby="briefTitle">
+            <div class="panelHeading">
+              <div><p class="panelKicker">LAB BRIEF</p><h3 id="briefTitle">Mission &amp; outcomes</h3></div>
+              <span class="panelIcon" aria-hidden="true">◎</span>
+            </div>
+            <div id="instructions" class="instructionCopy"></div>
+            <h4>Observable outcomes</h4>
+            <ul id="objectives" class="objectiveList"></ul>
+          </aside>
+
+          <section class="editor panel" aria-labelledby="editorTitle">
+            <div class="editorbar">
+              <span id="editorTitle"><i aria-hidden="true"></i> solution.py</span>
+              <span id="editorMode" class="badge">EDITABLE</span>
+            </div>
+            <label class="srOnly" for="source">Python solution source</label>
+            <textarea id="source" aria-describedby="editorDisclosure" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+            <div id="editorDisclosure" class="editorDisclosure"></div>
+            <div class="actions">
+              <button id="saveRun" class="primary" type="button">Run evaluation <span aria-hidden="true">▶</span></button>
+              <button id="loadPassing" class="ghost" type="button">Load prepared repair</button>
+            </div>
+          </section>
+
+          <aside class="panel results" aria-labelledby="evidenceTitle" aria-busy="false">
+            <div class="resultHead">
+              <div><p class="panelKicker">TEST OUTPUT</p><h3 id="evidenceTitle">Executed evidence</h3></div>
+              <span id="score" class="score neutral" role="status" aria-live="polite" aria-atomic="true">Not run</span>
+            </div>
+            <section id="evidence" class="emptyState" aria-labelledby="evidenceTitle">
+              <span class="emptyGlyph" aria-hidden="true">⌁</span>
+              <b>Your evidence will appear here</b>
+              <p>Run the implementation to test every observable outcome.</p>
+            </section>
+            <button id="hint" class="ghost wide" type="button" disabled>Reveal the next hint</button>
+            <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+          </aside>
+        </div>
+
+        <section class="learning panel" aria-labelledby="learningTitle">
+          <div class="learningIntro">
+            <p class="panelKicker">REFLECT &amp; TRANSFER</p>
+            <h3 id="learningTitle">Turn a passing test into durable understanding.</h3>
+            <p>Code correctness, explanation, and transfer remain separate evidence dimensions.</p>
+          </div>
+          <div class="fieldGroup">
+            <label for="explanation">Explain the observed behavior <small>20+ characters</small></label>
+            <textarea id="explanation" rows="4" minlength="20" aria-describedby="explanationHelp explanationError" placeholder="The implementation behaved this way because…"></textarea>
+            <small id="explanationHelp">Reference the branch or rule that produced the result.</small>
+            <small id="explanationError" class="fieldError" role="alert"></small>
+          </div>
+          <div class="fieldGroup">
+            <label id="transferLabel" for="transfer">Transfer question</label>
+            <textarea id="transfer" rows="4" aria-describedby="transferHelp transferError" placeholder="Apply the principle to the changed scenario…"></textarea>
+            <small id="transferHelp">A short, specific answer is enough.</small>
+            <small id="transferError" class="fieldError" role="alert"></small>
+          </div>
+          <div class="learningAction">
+            <button id="submitLearning" class="primary" type="button">Check learning evidence <span aria-hidden="true">→</span></button>
+            <div id="mastery" class="mastery" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section id="instructorView" class="hidden instructor" aria-labelledby="instructorTitle">
+      <div class="instructorHero">
+        <div>
+          <p class="eyebrow inverse"><span></span> Instructor console</p>
+          <h1 id="instructorTitle" tabindex="-1">Evidence, not<br><em>guesswork.</em></h1>
+          <p>See aggregate learning signals while keeping learner code out of the cohort view.</p>
+        </div>
+        <div class="instructorPrinciple"><span aria-hidden="true">✦</span><p>Every completion traces back to an executed check, an explanation, and a changed transfer scenario.</p></div>
+      </div>
+
+      <div class="instructorContent">
+        <div class="sectionTitle compactTitle">
+          <div><p class="eyebrow"><span></span> Cohort pulse</p><h2>Learning evidence</h2></div>
+          <button id="refreshAnalytics" class="ghost" type="button">Refresh metrics</button>
+        </div>
+        <div id="analytics" class="analytics" aria-live="polite" aria-busy="false">
+          <div class="metric loading"><span></span><b>Loading</b><small>Refreshing cohort evidence…</small></div>
+        </div>
+
+        <div class="instructorGrid">
+          <section class="panel author" aria-labelledby="authorTitle">
+            <p class="panelKicker">AUTHORING STANDARD</p>
+            <h2 id="authorTitle">A lab is a verified learning contract.</h2>
+            <p>Publishable packages map each objective to an executed check and ship with bounded execution, progressive hints, and a changed transfer scenario.</p>
+            <ul class="contractList">
+              <li><span>01</span><b>Define</b><small>Objective + observable behavior</small></li>
+              <li><span>02</span><b>Challenge</b><small>Passing, failing + near-miss seeds</small></li>
+              <li><span>03</span><b>Validate</b><small>Bounded checks + transfer case</small></li>
+            </ul>
+          </section>
+          <aside class="verifyCard" aria-labelledby="verifyTitle">
+            <div><p class="panelKicker">PACKAGE CHECK</p><h2 id="verifyTitle">Ready to author?</h2><p>Validate all six lab contracts from a clean checkout.</p></div>
+            <code><span aria-hidden="true">$</span> make verify-labs</code>
+            <small>Local authoring command · deterministic</small>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand footerBrand" href="#main-content" aria-label="Book Lab home"><span class="brandMark" aria-hidden="true"><i></i><i></i><i></i></span><span>BOOK <b>LAB</b></span></a>
+    <p>Practice the engineering decision—not the answer.</p>
+    <ul><li>Deterministic grading</li><li>Adaptive instruction</li><li>No signup</li></ul>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

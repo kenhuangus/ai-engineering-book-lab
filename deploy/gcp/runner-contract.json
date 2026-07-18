@@ -1,0 +1,13 @@
+{
+  "schema": "BookLabJobRequestV1",
+  "transport": "object-specific signed HTTPS GET URL",
+  "url_ttl_seconds": 60,
+  "max_snapshot_bytes": 32000,
+  "required_metadata": ["attempt_id", "lab_id", "lab_version", "snapshot_sha256", "snapshot_bytes", "expires_at", "nonce"],
+  "runner_identity_roles": [],
+  "redirects_allowed": false,
+  "allowed_download_hosts": ["storage.googleapis.com"],
+  "job_retry_semantics": "Cloud SQL unique(attempt_id,snapshot_sha256); return existing terminal run on retry",
+  "cleanup": "orchestrator deletes the exact staged object after terminal job or expiry sweeper",
+  "secrets_in_runner": false
+}

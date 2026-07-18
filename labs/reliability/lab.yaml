@@ -1,0 +1,13 @@
+{
+  "id":"reliability","version":"1.0.0","title":"Production Reliability","summary":"Apply idempotency, budgets, timeouts, and graceful failure.","level":"advanced","estimated_minutes":30,
+  "objectives":[{"id":"rel-idempotency","description":"Return the prior result for a duplicate key."},{"id":"rel-budget","description":"Stop before exceeding cost or time budgets."},{"id":"rel-failure","description":"Return a safe structured provider failure."}],
+  "prerequisites":["evaluation","tool-agent"],"editable_files":["solution.py"],"instructions_path":"instructions.md","starter_path":"starter/solution.py",
+  "hints":["Reliability checks should run before a provider call.","Handle duplicate keys first, then reject requests outside cost or time budgets.","Normalize provider failure to a retryable structured response; never claim success."],
+  "transfer":{"question":"A duplicate idempotency key arrives after success. Should the provider run again? Answer yes or no.","expected":"no"},
+  "scenarios":[
+    {"id":"rel-duplicate","objective_ids":["rel-idempotency"],"input":{"duplicate":true,"prior":"done","cost":1,"timeout_ms":1000,"provider":"ok"},"expected":{"status":"cached","result":"done"},"message":"Duplicate work reuses the prior result."},
+    {"id":"rel-budget","objective_ids":["rel-budget"],"input":{"duplicate":false,"cost":20,"timeout_ms":1000,"provider":"ok"},"expected":{"status":"blocked","reason":"cost_budget"},"message":"Cost budget stops work before execution."},
+    {"id":"rel-timeout","objective_ids":["rel-budget"],"input":{"duplicate":false,"cost":1,"timeout_ms":9000,"provider":"ok"},"expected":{"status":"blocked","reason":"timeout_budget"},"message":"Timeout budget is enforced."},
+    {"id":"rel-provider","objective_ids":["rel-failure"],"input":{"duplicate":false,"cost":1,"timeout_ms":1000,"provider":"down"},"expected":{"status":"unavailable","retryable":true},"message":"Provider failure degrades safely."}
+  ]
+}

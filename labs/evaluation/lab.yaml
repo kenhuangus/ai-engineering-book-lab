@@ -1,0 +1,12 @@
+{
+  "id":"evaluation","version":"1.0.0","title":"Evaluation Before Optimization","summary":"Compute fixed metrics, compare a baseline, and retain failure detail.","level":"intermediate","estimated_minutes":25,
+  "objectives":[{"id":"eval-fixed","description":"Use a fixed exact-match metric."},{"id":"eval-baseline","description":"Report change from a declared baseline."},{"id":"eval-failures","description":"Return failing case identifiers."}],
+  "prerequisites":["function-calling"],"editable_files":["solution.py"],"instructions_path":"instructions.md","starter_path":"starter/solution.py",
+  "hints":["Freeze the metric before looking at model outcomes.","Count exact expected/predicted pairs and subtract the provided baseline.","Keep the identifiers of mismatched cases; an average alone cannot guide a repair."],
+  "transfer":{"question":"Should a team choose its metric after seeing which one makes the new model look best? Answer yes or no.","expected":"no"},
+  "scenarios":[
+    {"id":"eval-score","objective_ids":["eval-fixed"],"input":{"baseline":0.5,"cases":[{"id":"a","expected":"yes","predicted":"yes"},{"id":"b","expected":"no","predicted":"yes"}]},"expected":{"exact_match":0.5,"delta":0.0,"failures":["b"]},"message":"Exact match is calculated over the fixed dataset."},
+    {"id":"eval-delta","objective_ids":["eval-baseline"],"input":{"baseline":0.25,"cases":[{"id":"a","expected":"yes","predicted":"yes"},{"id":"b","expected":"no","predicted":"no"}]},"expected":{"exact_match":1.0,"delta":0.75,"failures":[]},"message":"Baseline delta is explicit."},
+    {"id":"eval-failures","objective_ids":["eval-failures"],"input":{"baseline":1.0,"cases":[{"id":"x","expected":"A","predicted":"B"}]},"expected":{"exact_match":0.0,"delta":-1.0,"failures":["x"]},"message":"Failures retain case identifiers."}
+  ]
+}
