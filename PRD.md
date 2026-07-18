@@ -34,7 +34,7 @@ The learner selects “Secure Tool-Using Agent” at an intermediate level. The 
 
 ### FR-1 Lab catalog
 
-The application shall list six complete labs with topic, level, estimated time, learning objectives, prerequisites, assessed competencies, and extension tasks. Each lab shall have passing, failing, and near-miss seeded solutions and a package contract report.
+The application shall list six complete labs with topic, level, learning objectives, prerequisites, assessed competencies, and extension tasks. Each lab shall have passing, failing, and near-miss seeded solutions and a package contract report.
 
 ### FR-2 Adaptive lab plan
 
@@ -86,9 +86,9 @@ Hosted execution shall use isolated, time-limited workspaces with no production 
 
 ## 8. Success metrics
 
-A first-time user should start a lab within two minutes, execute evaluation with one action, locate the failing requirement, apply a change, and observe a different result. All seeded correct solutions must pass; all seeded defective and near-miss solutions must produce their labeled outcomes. Every claimed mastery outcome must cite at least one evidence item. All six labs must run from a clean checkout and pass the same package contract before submission.
+A first-time user should be able to start a lab directly, execute evaluation with one action, locate the failing requirement, apply a change, and observe a different result. All seeded correct solutions must pass; all seeded defective and near-miss solutions must produce their labeled outcomes. Every claimed mastery outcome must cite at least one evidence item. All six labs must run from a clean checkout and pass the same package contract before submission.
 
-The learning-impact hypothesis is that a developer using the lab can explain why a seeded failure occurs, correct it without receiving the full solution, and transfer the concept to a changed scenario. The evaluation shall measure completion rate, attempts to mastery, hint level, evidence-view usage, time to correction, explanation revision, transfer performance, and learner-reported confidence. A pilot with at least ten developers shall compare the flagship lab's pre-task prediction, post-task explanation, and transfer result. These observations shall not be described as proof of general educational effectiveness.
+The learning-impact hypothesis is that a developer using the lab can explain why a seeded failure occurs, correct it without receiving the full solution, and transfer the concept to a changed scenario. The evaluation shall measure completion rate, attempts to mastery, hint level, evidence-view usage, explanation revision, transfer performance, and learner-reported confidence. A pilot shall compare the flagship lab's pre-task prediction, post-task explanation, and transfer result. These observations shall not be described as proof of general educational effectiveness.
 
 ## 8.1 Judging-criteria proof plan
 
@@ -96,7 +96,7 @@ The learning-impact hypothesis is that a developer using the lab can explain why
 | --- | --- | --- |
 | Technological Implementation | Versioned lab schema, isolated evaluator, deterministic rubric, validated GPT-5.6 feedback, six contract-tested labs, skill graph, and instructor authoring | Passing, failing, and near-miss seeds behave correctly for every lab |
 | Design | A coherent objective-to-edit-to-test-to-hint-to-mastery journey | A judge completes the secure-agent lab flow without setup or instructor help |
-| Potential Impact | Named developer-learner and instructor-author audiences with transparent outcome data | Show time to correction, hint use, and a transfer check for the demo attempt |
+| Potential Impact | Named developer-learner and instructor-author audiences with transparent outcome data | Show hint use, evidence progression, and a transfer check for the demo attempt |
 | Quality of the Idea | Evidence controls mastery while GPT-5.6 adapts instruction; the learner must still reason and edit | Demo contrasts grounded productive struggle with answer generation |
 
 ## 8.2 Codex build-evidence requirements
@@ -115,7 +115,7 @@ The release priorities are the complete secure-agent learner journey, six valida
 
 The video selects the secure-agent lab, opens the starter task, runs a seeded defective implementation, and displays the failed authorization test. It opens the evidence and requests a conceptual hint. A small code change is applied, evaluation runs again, and the mastery report records the newly demonstrated outcome. The narration explains that Codex built and tested the lab packages while GPT-5.6 adapts feedback from deterministic evidence.
 
-The target video allocation is 20 seconds for the learner problem, 30 seconds for objectives and prediction, 35 seconds for the failing attempt and evidence, 25 seconds for a non-answer hint, 35 seconds for the learner change and passing rerun, 20 seconds for mastery and transfer evidence, and 15 seconds for Codex and GPT-5.6 roles. The recording shall display learner interaction for most of its duration.
+The video shall show the learner problem, objectives and prediction, failing attempt and evidence, a non-answer hint, the learner change and passing rerun, mastery and transfer evidence, and the distinct roles of Codex and GPT-5.6. The recording shall display learner interaction for most of its duration.
 
 ## 12. Panel-informed product review
 
@@ -152,4 +152,4 @@ Book Lab shall have its own repository, schemas, fixtures, interface, video, and
 
 ## 16. Submission release gates
 
-The project cannot be marked submission-ready unless an anonymous judge completes the flagship failing-to-passing flow, seeded solutions match their contracts, the transfer check uses a changed scenario, deterministic evidence controls mastery, recorded GPT-5.6 feedback is labeled, the Docker path works from a clean checkout, the hosted reset works, the build log matches commits, the repository has a license, the video is shorter than three minutes, and the Devpost entry is submitted rather than saved as a draft.
+The project cannot be marked submission-ready unless an anonymous judge completes the flagship failing-to-passing flow, seeded solutions match their contracts, the transfer check uses a changed scenario, deterministic evidence controls mastery, recorded GPT-5.6 feedback is labeled, the Docker path works from a clean checkout, the hosted reset works, the build log matches commits, the repository has a license, the video is published, and the Devpost entry is submitted rather than saved as a draft.

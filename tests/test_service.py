@@ -59,5 +59,24 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(second["id"], self.service._attempt(second["id"]).id)
         self.assertEqual(1, self.service.analytics()["attempt_count"])
 
+    def test_demo_attempt_retention_is_bounded_and_prunes_dependents(self):
+        self.service.demo_max_attempts = 2
+        first = self.service.create_attempt("rag")
+        evaluation = self.service.evaluate(first["id"])
+        second = self.service.create_attempt("evaluation")
+        third = self.service.create_attempt("tool-agent")
+        self.assertEqual({second["id"], third["id"]}, {x["id"] for x in self.service.store.values("attempts")})
+        self.assertNotIn(evaluation["id"], {x["id"] for x in self.service.store.values("evaluations")})
+
+    def test_evaluations_per_attempt_are_bounded(self):
+        self.service.demo_max_evaluations_per_attempt = 2
+        attempt = self.service.create_attempt("rag")
+        first = self.service.evaluate(attempt["id"])
+        second = self.service.evaluate(attempt["id"])
+        third = self.service.evaluate(attempt["id"])
+        retained = {item["id"] for item in self.service.store.values("evaluations")}
+        self.assertEqual({second["id"], third["id"]}, retained)
+        self.assertNotIn(first["id"], self.service._attempt(attempt["id"]).evaluations)
+
 
 if __name__ == "__main__": unittest.main()

@@ -216,7 +216,7 @@ function renderWorkspace() {
   $('#catalogWrap').classList.add('hidden');
   $('#workspace').classList.remove('hidden');
   $('#workspaceTitle').textContent = lab.title;
-  $('#labMeta').innerHTML = `<span></span>${escapeHtml(lab.level)} · ${lab.estimated_minutes} min · version ${escapeHtml(lab.version)}`;
+  $('#labMeta').innerHTML = `<span></span>${escapeHtml(lab.level)} · version ${escapeHtml(lab.version)}`;
   $('#instructions').innerHTML = renderInstructions(lab.instructions);
   $('#objectives').innerHTML = lab.objectives.map((objective, index) => `<li><span aria-hidden="true">${String(index + 1).padStart(2, '0')}</span><p>${escapeHtml(objective.description)}</p></li>`).join('');
   $('#source').value = lab.starter;
@@ -239,6 +239,8 @@ function renderWorkspace() {
   $('#score').className = 'score neutral';
   $('#feedback').textContent = '';
   $('#mastery').textContent = '';
+  $('#exportPortfolio').classList.add('hidden');
+  $('#portfolioDisclosure').classList.add('hidden');
   $('#stateText').textContent = hosted ? 'Hosted demo · prepared variants' : 'Ready for your prediction';
   attempt = null;
   lastEval = null;
@@ -405,6 +407,8 @@ async function submitLearning() {
         <li><span class="${response.transfer_passed === true ? 'done' : ''}"></span>Transfer</li>
       </ul>
       <ol class="masteryObjectives" aria-label="Objective evidence">${objectiveEvidence}</ol>`;
+    $('#exportPortfolio').classList.toggle('hidden', !response.complete);
+    $('#portfolioDisclosure').classList.toggle('hidden', !response.complete);
     if (response.transfer_passed === false) {
       $('#transferError').textContent = 'Not demonstrated yet. Revisit the changed scenario and try a more specific answer.';
       $('#transfer').setAttribute('aria-invalid', 'true');
@@ -420,6 +424,30 @@ async function submitLearning() {
     toast(message);
     $('#mastery').className = 'mastery incomplete';
     $('#mastery').innerHTML = `<div class="masteryHead"><span aria-hidden="true">!</span><div><b>Learning check unavailable</b><small>${escapeHtml(message)}</small></div></div>`;
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function exportPortfolio() {
+  if (busy || !attempt) return;
+  setBusy(true);
+  try {
+    const artifact = await api(`/api/v1/attempts/${attempt.id}/portfolio`, {method: 'POST'});
+    const blob = new Blob([`${JSON.stringify(artifact, null, 2)}\n`], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `book-lab-${artifact.lab_id}-practice-evidence.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    $('#stateText').textContent = 'Signed practice evidence downloaded';
+    toast('Practice evidence downloaded');
+  } catch (error) {
+    toast(safeMessage(error));
+    $('#stateText').textContent = 'Evidence export unavailable · learning record preserved';
   } finally {
     setBusy(false);
   }
@@ -514,6 +542,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#hint').onclick = hint;
   $('#loadPassing').onclick = loadPassing;
   $('#submitLearning').onclick = submitLearning;
+  $('#exportPortfolio').onclick = exportPortfolio;
   $('#refreshAnalytics').onclick = analytics;
   $('#reset').onclick = resetActive;
   $$('.nav').forEach(button => { button.onclick = () => switchView(button); });

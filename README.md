@@ -17,7 +17,7 @@ uvicorn booklab.api:app --reload --port 8080
 
 For verification, install `requirements-dev.txt` as well, or use the `make` targets below; they resolve the pinned test dependency through `uv`.
 
-Open `http://localhost:8080`. The two-minute judge path is **Try the secure-agent lab → predict → run → inspect evidence → request a hint → load prepared repair → run → explain → answer `block`**.
+Open `http://localhost:8080`. The judge path is **Try the secure-agent lab → predict → run → inspect evidence → request a hint → load prepared repair → run → explain → answer `block`**.
 
 With Docker:
 
@@ -30,7 +30,6 @@ docker compose up --build --wait
 ```bash
 make verify-labs
 make verify-flagship
-make verify-authoring
 make verify-analytics
 ```
 
@@ -58,7 +57,7 @@ Cloud Run Jobs are a pragmatic boundary for these fixed, import-free lab package
 
 ## Persistence and deployment limits
 
-`JsonStore` is a deliberate anonymous local/demo adapter. It is safe only within one process and is not a Cloud SQL substitute. The provided Cloud Run demo configuration is therefore limited to one instance and synthetic resettable data; filesystem state may disappear on restart. Do not store real learner/cohort data in this profile. Before a multi-instance or non-synthetic launch, implement the documented transactional Cloud SQL repository, per-profile ownership, idempotency constraints, scoped reset, migrations, backups, and restore tests.
+`JsonStore` is a deliberate local/demo adapter. Attempts are scoped to an HttpOnly same-site browser session, creation is client-rate-limited, and demo retention is bounded by `BOOKLAB_DEMO_MAX_ATTEMPTS` (default 100), `BOOKLAB_DEMO_MAX_EVALUATIONS_PER_ATTEMPT` (default 20), and `BOOKLAB_DEMO_ATTEMPT_TTL_SECONDS` (default 86400); pruning removes dependent evaluations and feedback atomically. It is still safe only within one process and is not a Cloud SQL substitute. The provided Cloud Run demo configuration is therefore limited to one instance and synthetic resettable data; filesystem state may disappear on restart. Do not store real learner/cohort data in this profile. Before a multi-instance or non-synthetic launch, implement the documented transactional Cloud SQL repository, identity-backed authorization, idempotency constraints, scoped reset, migrations, backups, and restore tests.
 
 The Cloud Run service refuses hosted startup without `PORTFOLIO_SIGNING_KEY`; local mode generates an ephemeral random key. Portfolio signatures use canonical JSON and have a verification endpoint. They are practice evidence, not accredited credentials.
 
@@ -68,7 +67,7 @@ Manifests are JSON-compatible YAML in `labs/*/lab.yaml`. An objective must have 
 
 ## Google Cloud
 
-`deploy/gcp/cloudbuild.yaml` builds to Artifact Registry and deploys a public, single-instance synthetic demo. The Docker image includes the checked-in validated recorded-feedback artifact used for release evidence. Configure the signing secret in Secret Manager and substitute `_REGION`, `_REPOSITORY`, and `_SERVICE`. This is the judge profile, not the full production topology. The full target adds Cloud SQL, Cloud Tasks, a private orchestrator/feedback worker, object-specific snapshot staging, and one immutable Cloud Run Job image per lab package version. The evaluator identity gets no Secret Manager, database, queue, or general bucket role.
+`deploy/gcp/cloudbuild.yaml` builds to Artifact Registry and deploys a public, single-instance synthetic demo. Manual submissions use Cloud Build's always-populated `BUILD_ID` as the immutable image tag. The Docker image includes the checked-in validated recorded-feedback artifact used for release evidence. Configure the signing secret in Secret Manager and substitute `_REGION`, `_REPOSITORY`, and `_SERVICE`. This is the judge profile, not the full production topology. The full target adds Cloud SQL, Cloud Tasks, a private orchestrator/feedback worker, object-specific snapshot staging, and one immutable Cloud Run Job image per lab package version. The evaluator identity gets no Secret Manager, database, queue, or general bucket role.
 
 ## Accessibility and privacy
 

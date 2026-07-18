@@ -1,5 +1,5 @@
-.PHONY: test verify-labs verify-flagship verify-authoring verify-analytics verify-clean verify-recorded-feedback verify-recorded-feedback-optional verify-live-feedback record-live-feedback run
-test verify-labs verify-flagship verify-authoring verify-analytics:
+.PHONY: test verify-labs verify-flagship verify-analytics verify-clean verify-recorded-feedback verify-recorded-feedback-optional verify-live-feedback record-live-feedback run
+test verify-labs verify-flagship verify-analytics:
 	UV_CACHE_DIR=$${UV_CACHE_DIR:-/tmp/booklab-uv-cache} uv run --isolated --with-requirements requirements-dev.txt python -m unittest discover -s tests -v
 verify-live-feedback:
 	@UV_CACHE_DIR=$${UV_CACHE_DIR:-/tmp/booklab-uv-cache} uv run --isolated --with-requirements requirements.txt python scripts/verify_live_feedback.py

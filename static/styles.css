@@ -786,6 +786,8 @@ textarea[aria-invalid="true"], input[aria-invalid="true"] { border-color: var(--
 .fieldGroup .fieldError { min-height: 1rem; margin-top: .2rem; color: #8b311f; font-weight: 700; }
 .learningAction { grid-column: 2 / -1; display: grid; grid-template-columns: minmax(13rem, auto) 1fr; gap: 1rem; align-items: start; }
 .learningAction .primary { width: 100%; }
+.portfolioExport { width: 100%; margin-top: .65rem; }
+.portfolioDisclosure { display: block; margin-top: .45rem; color: var(--muted); font-size: .65rem; line-height: 1.45; }
 
 .mastery { min-width: 0; padding: .9rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--surface-muted); }
 .mastery:empty { display: none; }

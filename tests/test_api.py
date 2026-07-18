@@ -48,6 +48,24 @@ class ApiBoundaryTests(unittest.TestCase):
         repair = self.client.get("/api/v1/labs/secure-agent/demo-repair").json()["source"]
         accepted = self.client.put(f"/api/v1/attempts/{attempt['id']}/files/solution.py", json={"source": repair})
         self.assertEqual(200, accepted.status_code)
+        metadata = self.client.get(f"/api/v1/attempts/{attempt['id']}/files").json()
+        self.assertFalse(metadata["files"][0]["editable"])
+
+    def test_attempts_are_scoped_to_an_httponly_session(self):
+        created = self.client.post("/api/v1/attempts", json={"lab_id": "rag"})
+        attempt_id = created.json()["id"]
+        cookie = created.headers["set-cookie"].lower()
+        self.assertIn("httponly", cookie)
+        self.assertIn("samesite=strict", cookie)
+        outsider = TestClient(api_module.app)
+        self.assertEqual(404, outsider.get(f"/api/v1/attempts/{attempt_id}/files").status_code)
+
+    def test_attempt_creation_is_rate_limited(self):
+        for _ in range(30):
+            self.assertEqual(201, self.client.post("/api/v1/attempts", json={"lab_id": "rag"}).status_code)
+        blocked = self.client.post("/api/v1/attempts", json={"lab_id": "rag"})
+        self.assertEqual(429, blocked.status_code)
+        self.assertEqual("nosniff", blocked.headers["x-content-type-options"])
 
     def test_reset_deletes_only_named_attempt(self):
         first = self.client.post("/api/v1/attempts", json={"lab_id": "rag"}).json()

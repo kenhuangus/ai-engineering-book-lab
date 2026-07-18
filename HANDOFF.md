@@ -12,11 +12,11 @@ Before changing code, read `PRD.md`, `ARCHITECTURE.md`, and `DETAIL-DESIGN.md` i
 
 ## 3. Product outcome
 
-A learner must be able to start without signup, read observable objectives, make a prediction, edit permitted files, run evaluation, inspect a failed requirement, request a restrained hint, repair the implementation, rerun it, explain what changed, complete a transfer task, and export evidence of demonstrated outcomes. An instructor must be able to create or import a lab package, validate and preview it, publish a version, assign it to a cohort, and inspect reconciled outcome analytics.
+A learner must be able to start without signup, read observable objectives, make a prediction, edit permitted files locally, run evaluation, inspect a failed requirement, request a restrained hint, repair the implementation, rerun it, explain what changed, complete a transfer task, and export signed practice evidence. The shipped instructor view exposes reconciled aggregate demo analytics; package import, publication, assignments, and cohort identity remain target capabilities.
 
 ## 4. Release scope
 
-The release scope includes a React/TypeScript learner and instructor interface, constrained Monaco editor, FastAPI orchestrator, Cloud SQL PostgreSQL progress store, Cloud Tasks queue, private short-lived Cloud Run Jobs for the six fixed manifest-controlled labs, versioned package schema, evidence and rubric engine, progressive hints, GPT-5.6 feedback, skill graph, adaptive pathways, cohort analytics, and portfolio evidence. The Google Cloud release also uses a public Cloud Run web/API service, Cloud Storage, Artifact Registry, and Secret Manager. Arbitrary user repositories are excluded until a separate GKE Sandbox profile passes its security gate.
+The shipped release is a static HTML/CSS/JavaScript learner and aggregate-instructor interface backed by FastAPI, a bounded single-process `JsonStore`, six fixed manifest-controlled labs, a constrained synchronous evaluator, deterministic evidence and mastery, progressive hints, optional evidence-grounded GPT-5.6 feedback, deterministic pathway recommendations, aggregate demo analytics, and signed practice-evidence export. Its Google Cloud judge profile is one public Cloud Run instance built through Artifact Registry with a Secret Manager signing key. React/TypeScript/Monaco, Cloud SQL, Cloud Tasks, private evaluator jobs, author publication, identity-backed cohorts/assignments, and a configurable skill graph remain target architecture and are not shipped claims.
 
 The six complete labs cover structured outputs and function calling, RAG and citations, AI application evaluation, tool-using agents, secure agents, and production reliability. Each lab requires passing, failing, and near-miss seeded solutions; fixed objectives; deterministic checks; a concept rubric; progressive hints; one explanation task; one changed transfer scenario; and a package contract report.
 
@@ -36,15 +36,15 @@ The platform must distinguish learner-code failure, lab-package failure, runner 
 
 ## 7. Implementation scope
 
-The implementation includes manifest validation, the isolated runner, starter workspace, seeded solutions, evidence model, rubric, prediction, hints, repair, explanation, transfer, mastery, recorded and live feedback, six contract-tested labs, package authoring tools, skill graph, pathway recommendations, instructor workflows, cohorts, assignments, analytics, portfolio evidence, accessibility, product-state handling, pilot validation, isolation tests, deployment, and frozen submission evidence.
+The implementation includes manifest validation, the constrained fixed-lab runner, starter workspaces, seeded solutions, evidence model, rubric, prediction, hints, repair, explanation, transfer, mastery, recorded and optional live feedback, six contract-tested labs, deterministic pathway recommendations, aggregate demo analytics, signed practice evidence, accessibility, resilient product states, deployment configuration, and submission evidence.
 
 Do not build a general cloud IDE or unrestricted repository runner. Do not add a lab without package contracts. Every implemented capability must preserve the complete, deployable flagship learner experience.
 
 ## 8. Required verification
 
-`make verify-flagship` must test prediction, failing seed, passing seed, near-miss seed, evidence, rubric, hint level, explanation, transfer, and browser journey. `make verify-labs` must validate all six packages and seeded solutions. `make verify-authoring` must create, preview, validate, version, and publish a test package. `make verify-analytics` must reconcile cohort aggregates against attempt fixtures. `make verify-clean` must build the application and runner from clean state. Recorded and live feedback require separate verification.
+`make verify-flagship` tests prediction, failing seed, passing seed, near-miss seed, evidence, rubric, hint level, explanation, transfer, and UI contracts. `make verify-labs` validates all six packages and seeded solutions. `make verify-analytics` reconciles aggregate metrics against attempt fixtures. `make verify-clean` builds the application and runner from clean state. Recorded and live feedback require separate verification. Author publication has no verification command because it is not implemented in the shipped profile.
 
-Measure time to start, time to correction, attempts to mastery, hint depth, evidence-view usage, explanation revision, transfer performance, completion, and learner-reported confidence. The pilot must identify sample size, procedure, results, and limitations and must not be presented as proof of general educational effectiveness.
+Measure attempts to mastery, hint depth, evidence-view usage, explanation revision, transfer performance, completion, and learner-reported confidence. Any pilot must identify sample size, procedure, results, and limitations and must not be presented as proof of general educational effectiveness.
 
 ## 9. Codex build record
 
@@ -60,4 +60,4 @@ Use the following prompt from the repository root:
 
 ## 11. Definition of submission-ready
 
-Submission-ready means the no-signup hosted seeded journey and clean Docker path work; all six lab contracts and runner-boundary tests pass; deterministic evidence controls mastery; live guidance is explicitly labeled; the recorded GPT-5.6 artifact passes its strict verifier; recommendations and aggregate instructor analytics are evidence-linked; portfolio artifacts exclude hidden tests; the repository has a license and complete README; the public video is under three minutes with voiceover; and the Devpost entry includes the Education category, repository, judge path, and primary `/feedback` session ID. The human pilot, instructor publication workflow, Cloud SQL/private-job topology, and general untrusted-code execution remain external gates and cannot be claimed as shipped.
+Submission-ready means the no-signup hosted seeded journey and clean Docker path work; all six lab contracts and runner-boundary tests pass; deterministic evidence controls mastery; live guidance is explicitly labeled; the recorded GPT-5.6 artifact passes its strict verifier; recommendations and aggregate instructor analytics are evidence-linked; portfolio artifacts exclude hidden tests; the repository has a license and complete README; and the Devpost entry includes the Education category, repository, judge path, video, and primary `/feedback` session ID. The human pilot, instructor publication workflow, Cloud SQL/private-job topology, and general untrusted-code execution remain external gates and cannot be claimed as shipped.

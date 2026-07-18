@@ -85,6 +85,7 @@ class Attempt:
     transfer_answer: str = ""
     transfer_passed: bool | None = None
     evaluations: list[str] = field(default_factory=list)
+    owner_id: str = ""
 
     def dict(self) -> dict[str, Any]:
         return asdict(self)

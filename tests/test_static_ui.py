@@ -72,6 +72,11 @@ class StaticUIContractTests(unittest.TestCase):
         self.assertIn("AbortController", self.javascript)
         self.assertIn("aria-invalid", self.javascript)
 
+    def test_completed_learning_exposes_signed_practice_evidence_download(self) -> None:
+        self.assertIn('id="exportPortfolio"', self.html)
+        self.assertIn("/portfolio`, {method: 'POST'}", self.javascript)
+        self.assertIn("not an accredited credential", self.html)
+
 
 if __name__ == "__main__":
     unittest.main()

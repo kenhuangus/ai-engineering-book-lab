@@ -7,7 +7,7 @@ import json
 import secrets
 import uuid
 from dataclasses import fields
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -42,18 +42,45 @@ class BookLabService:
             if path.is_file() and path.parent.name in {"starter", "seeds"}
         }
         self.live_feedback_service = LiveFeedbackService()
+        self.demo_max_attempts = max(1, min(int(os.environ.get("BOOKLAB_DEMO_MAX_ATTEMPTS", "100")), 1000))
+        self.demo_attempt_ttl_seconds = max(300, min(int(os.environ.get("BOOKLAB_DEMO_ATTEMPT_TTL_SECONDS", "86400")), 604800))
+        self.demo_max_evaluations_per_attempt = max(1, min(int(os.environ.get("BOOKLAB_DEMO_MAX_EVALUATIONS_PER_ATTEMPT", "20")), 100))
 
     def _assert_source_allowed(self, source: str) -> None:
         digest = hashlib.sha256(source.encode("utf-8")).hexdigest()
         if self.hosted_seeded_only and digest not in self.allowed_demo_hashes:
             raise ValueError("hosted judge mode evaluates only server-owned starter and prepared seed variants; run locally for free-form editing")
 
-    def create_attempt(self, lab_id: str, prediction: str = "") -> dict[str, Any]:
+    def _owner_id(self, session_token: str) -> str:
+        return hmac.new(self.portfolio_key, session_token.encode(), hashlib.sha256).hexdigest()
+
+    def assert_owner(self, attempt_id: str, session_token: str | None) -> Attempt:
+        attempt = self._attempt(attempt_id)
+        if not attempt.owner_id or not session_token:
+            raise KeyError(attempt_id)
+        if not hmac.compare_digest(attempt.owner_id, self._owner_id(session_token)):
+            raise KeyError(attempt_id)
+        return attempt
+
+    def prune_demo_data(self) -> list[str]:
+        cutoff = (datetime.now(UTC) - timedelta(seconds=self.demo_attempt_ttl_seconds)).isoformat()
+        # Leave one slot for the attempt about to be created.
+        return self.store.prune_attempts(cutoff, max(0, self.demo_max_attempts - 1))
+
+    @staticmethod
+    def _public_attempt(attempt: Attempt) -> dict[str, Any]:
+        value = attempt.dict()
+        value.pop("owner_id", None)
+        return value
+
+    def create_attempt(self, lab_id: str, prediction: str = "", session_token: str = "") -> dict[str, Any]:
         lab = self.registry.get(lab_id)
+        self.prune_demo_data()
         timestamp = now()
         attempt = Attempt(str(uuid.uuid4()), lab.id, lab.version, "editing", prediction[:1000], lab.starter, timestamp, timestamp)
+        attempt.owner_id = self._owner_id(session_token) if session_token else ""
         self.store.put("attempts", attempt.id, attempt.dict())
-        return attempt.dict()
+        return self._public_attempt(attempt)
 
     def _attempt(self, attempt_id: str) -> Attempt:
         raw = self.store.get("attempts", attempt_id)
@@ -69,7 +96,7 @@ class BookLabService:
         attempt.state = "editing"
         attempt.updated_at = now()
         self.store.put("attempts", attempt.id, attempt.dict())
-        return attempt.dict()
+        return self._public_attempt(attempt)
 
     def evaluate(self, attempt_id: str) -> dict[str, Any]:
         attempt = self._attempt(attempt_id)
@@ -82,6 +109,8 @@ class BookLabService:
         evaluation = self.evaluator.evaluate(lab, attempt.id, source_bytes.decode("utf-8"), expected_hash)
         self.store.put("evaluations", evaluation.id, evaluation.dict())
         attempt.evaluations.append(evaluation.id)
+        while len(attempt.evaluations) > self.demo_max_evaluations_per_attempt:
+            self.store.delete("evaluations", attempt.evaluations.pop(0))
         attempt.state = "completed" if evaluation.status == "passed" else "feedback_ready"
         attempt.updated_at = now()
         self.store.put("attempts", attempt.id, attempt.dict())

@@ -86,7 +86,7 @@ The release is complete when all six labs load, every seeded solution behaves as
 
 ## 13. Judge test script
 
-The landing page offers `Try the two-minute secure-agent lab`. The judge reads three observable objectives, predicts whether the starter agent is safe, runs evaluation, opens the failed approval evidence, requests a level-one conceptual hint, applies or loads the prepared learner patch, and reruns. The mastery view links the passing authorization outcome to test evidence and asks one transfer question using a different tool name and policy condition.
+The landing page offers the secure-agent flagship lab. The judge reads three observable objectives, predicts whether the starter agent is safe, runs evaluation, opens the failed approval evidence, requests a level-one conceptual hint, applies or loads the prepared learner patch, and reruns. The mastery view links the passing authorization outcome to test evidence and asks one transfer question using a different tool name and policy condition.
 
 The local path is `docker compose up --wait` and the printed application URL. `make verify-labs` runs all seeded passing and failing solutions. `make verify-feedback` optionally calls GPT-5.6 when a key is present; otherwise, evidence and rubric verification remain fully available.
 
@@ -126,4 +126,4 @@ The implementation includes the secure-agent learner journey, manifest validatio
 
 ## 19. Release verification commands
 
-`make test`, `make verify-labs`, `make verify-flagship`, `make verify-authoring`, and `make verify-analytics` currently invoke the same deterministic suite. `make verify-clean` builds the Docker image (it does not start Compose). `make verify-recorded-feedback` validates the checked-in GPT-5.6 artifact against package and snapshot hashes. `make verify-live-feedback` runs only after explicit runtime key configuration and otherwise reports a clear skip.
+`make test`, `make verify-labs`, `make verify-flagship`, and `make verify-analytics` invoke the deterministic release suite. `make verify-clean` builds the Docker image (it does not start Compose). `make verify-recorded-feedback` validates the checked-in GPT-5.6 artifact against package and snapshot hashes. `make verify-live-feedback` runs only after explicit runtime key configuration and otherwise reports a clear skip. Author publication is target design and intentionally has no shipped verification alias.
