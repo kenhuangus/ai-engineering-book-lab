@@ -51,6 +51,21 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(1, metrics["evaluation_count"])
         self.assertEqual(1, metrics["labs"]["rag"]["attempts"])
 
+    def test_recommendations_retry_unresolved_evidence_then_advance(self):
+        attempt = self.service.create_attempt("secure-agent")
+        self.service.evaluate(attempt["id"])
+        retry = self.service.recommendations(attempt["id"])
+        self.assertEqual("secure-agent", retry[0]["lab_id"])
+        self.assertIn("Retry evidence", retry[0]["reason"])
+
+        source = (ROOT / "labs/secure-agent/seeds/passing.py").read_text()
+        self.service.save_source(attempt["id"], source)
+        self.service.evaluate(attempt["id"])
+        self.service.submit_learning(attempt["id"], "The approval guard now blocks execution before the tool result is returned.", "block")
+        next_lab = self.service.recommendations(attempt["id"])
+        self.assertEqual("reliability", next_lab[0]["lab_id"])
+        self.assertIn("demonstrated", next_lab[0]["reason"])
+
     def test_reset_is_scoped_to_one_attempt(self):
         first = self.service.create_attempt("rag")
         second = self.service.create_attempt("evaluation")

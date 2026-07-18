@@ -33,6 +33,8 @@ class StaticUIContractTests(unittest.TestCase):
         self.assertIn("learnView", ids)
         self.assertIn("instructorView", ids)
         self.assertIn("workspace", ids)
+        self.assertIn("learningPath", ids)
+        self.assertIn("nextStep", ids)
 
     def test_static_form_controls_have_labels_and_buttons_have_types(self) -> None:
         label_targets = {attrs.get("for") for tag, attrs in self.parser.elements if tag == "label"}
@@ -76,6 +78,14 @@ class StaticUIContractTests(unittest.TestCase):
         self.assertIn('id="exportPortfolio"', self.html)
         self.assertIn("/portfolio`, {method: 'POST'}", self.javascript)
         self.assertIn("not an accredited credential", self.html)
+
+    def test_learning_continuity_and_recommendations_are_visible(self) -> None:
+        self.assertIn("booklab.learning-journal.v1", self.javascript)
+        self.assertIn("Saved in this browser", self.javascript)
+        self.assertIn("/api/v1/pathways/recommendations", self.javascript)
+        self.assertIn("renderLearningPath", self.javascript)
+        self.assertIn("Resume lab", self.javascript)
+        self.assertIn("Progress and drafts stay in this browser", self.javascript)
 
 
 if __name__ == "__main__":

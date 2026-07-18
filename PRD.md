@@ -58,7 +58,7 @@ The submission provides authored conceptual, directional, and code-level hints i
 
 ### FR-7 Progress and mastery
 
-The system shall record attempts, passed outcomes, hint usage, and completion. A mastery report shall distinguish functional correctness, reliability, security, and explanation quality without reducing all learning to one opaque score.
+The system shall record attempts, passed outcomes, hint usage, and completion. A mastery report shall distinguish functional correctness, reliability, security, and explanation quality without reducing all learning to one opaque score. The shipped no-account experience keeps draft and lab progress in a browser-local learning journal, restores a valid session-owned attempt when available, and exposes resume state in the catalog.
 
 ### FR-8 Instructor and author schema
 
@@ -70,7 +70,7 @@ Every release lab shall ask the learner to make an initial prediction, implement
 
 ### FR-10 Skill graph and adaptive pathway
 
-The platform shall map lab objectives to a versioned skill graph. Mastery evidence, failed checks, hint use, and transfer responses shall recommend the next lab or a targeted remediation exercise. Recommendations shall expose their evidence and allow the learner to choose another path.
+The platform shall map lab objectives to a versioned skill graph. Mastery evidence, failed checks, hint use, and transfer responses shall recommend the next lab or a targeted remediation exercise. Recommendations shall expose their evidence and allow the learner to choose another path. The shipped submission implements a fixed six-lab progression and evidence-reasoned retry/next-lab recommendations; a configurable skill graph remains a future gate.
 
 ### FR-11 Instructor authoring and cohort view
 

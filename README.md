@@ -2,6 +2,8 @@
 
 AI Engineering Book Lab is a no-signup learning environment for applied AI engineering. Learners predict behavior, edit a constrained Python file, run fixed checks, inspect normalized evidence, request progressive guidance, explain the result, and answer a changed transfer scenario. Deterministic checks control code mastery; generated prose never changes a score.
 
+The browser experience keeps a local learning journal so returning learners can resume drafts, see lab-level progress, and follow evidence-based next-step recommendations without creating an account. Draft source and progress remain in that browser; the signed portfolio export remains the portable completion artifact.
+
 The repository contains six contract-tested labs: typed function calling, grounded RAG, evaluation, bounded tool agents, secure agents, and production reliability. Every package includes passing, failing, and near-miss seeds.
 
 ## Run locally

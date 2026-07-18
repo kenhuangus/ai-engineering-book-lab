@@ -21,3 +21,9 @@ Scope: independently reviewed the Book Lab source, six package contracts, static
 Changes: added a public client-level live-feedback budget so anonymous fresh attempts cannot evade the per-attempt cost limit; reduced child-runner builtins and blocked reflection primitives; strengthened manifest validation for stable IDs, duplicate scenarios, and basic scenario/hint shape; strengthened recorded-artifact schema, secret-field alias, timestamp/hash, evidence, and exact mastery-partition verification; corrected hosted read-only UI labeling; included the recorded artifact in Docker; added GitHub Actions CI; and clarified the shipped synthetic FastAPI/static-JS/JsonStore judge profile versus the unimplemented React/TypeScript, PostgreSQL, queue/private-job, and authoring targets.
 
 Verification: reran the full deterministic suite, recorded-artifact verifier, Python compilation, and JavaScript syntax check after changes. Docker/Compose, deployed Cloud Run/IAM, and public browser checks remain external gates.
+# Adoption-loop improvement
+
+- Added browser-local draft recovery and attempt resumption for returning learners.
+- Added a personal learning-path summary with completion progress and resume/next-lab actions.
+- Made catalog cards progress-aware and surfaced the existing evidence-based recommendation API after learning checks.
+- Kept the privacy boundary explicit: drafts and progress remain local to the browser and no account is required.

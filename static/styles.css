@@ -429,6 +429,28 @@ h1 em,
   background: var(--paper-deep);
 }
 
+.learningPath {
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 5vw, 5rem) 1rem;
+}
+.learningPath:empty { display: none; }
+.pathSummary { display: flex; justify-content: space-between; gap: 2rem; align-items: end; margin-bottom: 1rem; }
+.pathSummary h2 { margin: .25rem 0 0; font-size: clamp(1.8rem, 3vw, 2.7rem); }
+.pathProgress { display: grid; grid-template-columns: minmax(8rem, 14rem) auto; gap: .2rem .7rem; align-items: center; min-width: 15rem; }
+.pathProgress > span { height: .5rem; border-radius: 99rem; background: var(--paper-deep); overflow: hidden; }
+.pathProgress i { display: block; height: 100%; border-radius: inherit; background: var(--forest); }
+.pathProgress b { grid-row: 1 / 3; grid-column: 2; font: 500 1.7rem/1 Georgia, serif; }
+.pathProgress small { color: var(--muted); font-size: .64rem; }
+.pathAction { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 1.15rem; border: 1px solid #8eac9f; border-radius: var(--radius); background: linear-gradient(110deg, #e2f0e8, var(--surface)); box-shadow: var(--shadow-sm); }
+.pathGlyph { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: .75rem; background: var(--forest); color: var(--lime); font: 600 1.1rem ui-monospace, monospace; }
+.pathAction > div { display: flex; flex-direction: column; min-width: 0; }
+.pathAction small { color: var(--forest); font: 750 .62rem/1.3 ui-monospace, monospace; letter-spacing: .08em; }
+.pathAction b { margin-top: .15rem; font: 500 1.2rem/1.3 Georgia, serif; }
+.pathAction p { margin: .2rem 0 0; color: var(--muted); font-size: .74rem; }
+.pathPrivacy { margin: .55rem 0 0; color: var(--muted); font-size: .65rem; }
+.pathPrivacy > span:first-child { margin-right: .3rem; color: var(--forest); }
+
 .sectionTitle {
   display: flex;
   justify-content: space-between;
@@ -463,6 +485,9 @@ h1 em,
   text-align: left;
   transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
+.labCard.hasProgress { border-color: #8eac9f; }
+.labCard.complete { background: linear-gradient(145deg, var(--surface), #e6f2eb); }
+.progressBadge { display: inline-flex; align-self: flex-start; margin-top: .8rem; padding: .3rem .55rem; border-radius: 99rem; background: var(--mint); color: var(--forest-dark); font-size: .62rem; font-weight: 780; }
 
 .labCard:hover:not(:disabled) {
   z-index: 1;
@@ -810,6 +835,10 @@ textarea[aria-invalid="true"], input[aria-invalid="true"] { border-color: var(--
 .masteryObjective b { font-size: .65rem; }
 .masteryObjective small { color: var(--muted); font-size: .57rem; overflow-wrap: anywhere; }
 
+.nextStep { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .3rem; padding: 1.1rem; border: 1px solid #8eac9f; border-radius: .7rem; background: #e6f2eb; }
+.nextStep h3 { margin: .15rem 0 .25rem; font: 500 1.35rem/1.2 Georgia, serif; }
+.nextStep p { margin: 0; color: var(--muted); font-size: .75rem; }
+
 .instructor { min-height: 70vh; }
 
 .instructorHero {
@@ -950,6 +979,11 @@ footer li:first-child::before { display: none; }
   .learningIntro, .learningAction { grid-column: auto; }
   .learningAction { grid-template-columns: 1fr; }
   .analytics { grid-template-columns: repeat(2, 1fr); }
+  .pathSummary { display: block; }
+  .pathProgress { margin-top: 1rem; }
+  .pathAction { grid-template-columns: auto 1fr; }
+  .pathAction .primary { grid-column: 1 / -1; width: 100%; }
+  .nextStep { display: grid; }
   .contractList { grid-template-columns: 1fr; }
   .contractList li { padding: .75rem 0; border-right: 0; border-bottom: 1px solid var(--line); }
   .contractList li:last-child { border-bottom: 0; }
@@ -968,6 +1002,9 @@ footer li:first-child::before { display: none; }
   .proofStrip { justify-content: space-between; gap: .8rem; }
   .loopCard { width: 100%; }
   .catalog { grid-template-columns: 1fr; }
+  .learningPath { padding-inline: 1rem; }
+  .pathAction { grid-template-columns: 1fr; }
+  .pathGlyph { width: 2.7rem; height: 2.7rem; }
   .labCard { min-height: 20rem; }
   .workspace { padding-inline: .75rem; }
   .stepper { margin-inline: -.75rem; border-right: 0; border-left: 0; border-radius: 0; }

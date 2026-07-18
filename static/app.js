@@ -10,6 +10,9 @@ let executionMode = null;
 let environmentPromise = null;
 let lastLauncher = null;
 let toastTimer = null;
+let draftTimer = null;
+
+const JOURNAL_KEY = 'booklab.learning-journal.v1';
 
 const labVisuals = {
   'evaluation': {number: '01', glyph: 'Σ', competency: 'Measurement'},
@@ -19,6 +22,74 @@ const labVisuals = {
   'secure-agent': {number: '05', glyph: '◇', competency: 'Safety'},
   'tool-agent': {number: '06', glyph: '⌘', competency: 'Orchestration'},
 };
+
+function readJournal() {
+  try {
+    const value = JSON.parse(localStorage.getItem(JOURNAL_KEY) || '{}');
+    return value && typeof value === 'object' && value.labs && typeof value.labs === 'object'
+      ? value : {labs: {}};
+  } catch { return {labs: {}}; }
+}
+
+function writeJournal(journal) {
+  try { localStorage.setItem(JOURNAL_KEY, JSON.stringify(journal)); } catch { /* private browsing may deny storage */ }
+}
+
+function updateProgress(labId, patch, refresh = true) {
+  if (!labId) return {};
+  const journal = readJournal();
+  const current = journal.labs[labId] || {};
+  journal.labs[labId] = {...current, ...patch, updatedAt: new Date().toISOString()};
+  writeJournal(journal);
+  if (refresh && labs.length) {
+    renderLearningPath();
+    renderCatalog();
+  }
+  return journal.labs[labId];
+}
+
+function saveDraft() {
+  if (!currentLab) return;
+  clearTimeout(draftTimer);
+  const labId = currentLab.id;
+  const draft = {
+    prediction: $('#prediction').value,
+    explanation: $('#explanation').value,
+    transfer: $('#transfer').value,
+  };
+  if (executionMode !== 'seeded_only') draft.source = $('#source').value;
+  draftTimer = setTimeout(() => {
+    updateProgress(labId, {draft}, false);
+    if ($('#draftState')) $('#draftState').textContent = 'Saved in this browser';
+  }, 250);
+}
+
+function renderLearningPath() {
+  const host = $('#learningPath');
+  if (!labs.length) { host.innerHTML = ''; return; }
+  const records = readJournal().labs;
+  const completed = labs.filter(lab => records[lab.id]?.status === 'complete').length;
+  const active = labs
+    .filter(lab => records[lab.id] && records[lab.id].status !== 'complete')
+    .sort((a, b) => String(records[b.id].updatedAt).localeCompare(String(records[a.id].updatedAt)))[0];
+  const recommended = active || labs.find(lab => records[lab.id]?.status !== 'complete') || labs[0];
+  const record = records[recommended.id] || {};
+  const percent = Math.round((completed / labs.length) * 100);
+  host.innerHTML = `
+    <div class="pathSummary">
+      <div><p class="eyebrow"><span></span> Your learning path</p><h2 id="pathTitle">Continue where the evidence points.</h2></div>
+      <div class="pathProgress" aria-label="${completed} of ${labs.length} labs complete">
+        <span><i style="width:${percent}%"></i></span><b>${completed}/${labs.length}</b><small>labs complete</small>
+      </div>
+    </div>
+    <div class="pathAction">
+      <span class="pathGlyph" aria-hidden="true">${labVisuals[recommended.id]?.glyph || '✦'}</span>
+      <div><small>${active ? 'RESUME YOUR ACTIVE LAB' : completed ? 'NEXT RECOMMENDED LAB' : 'START HERE'}</small><b>${escapeHtml(recommended.title)}</b><p>${escapeHtml(record.status === 'code_passed' ? 'Code evidence is complete. Finish the explanation and transfer check.' : recommended.summary)}</p></div>
+      <button class="primary" type="button" data-path-open="${escapeHtml(recommended.id)}">${active ? 'Resume lab' : 'Open lab'} <span aria-hidden="true">→</span></button>
+    </div>
+    <p class="pathPrivacy"><span aria-hidden="true">●</span> Progress and drafts stay in this browser. <span id="draftState">No account required.</span></p>`;
+  host.querySelector('[data-path-open]').onclick = event => openLab(event.currentTarget.dataset.pathOpen, event.currentTarget);
+}
 
 async function api(path, options = {}) {
   const controller = new AbortController();
@@ -122,17 +193,19 @@ function renderCatalog() {
   }
 
   catalog.innerHTML = labs.map((lab, index) => {
+    const record = readJournal().labs[lab.id] || {};
     const visual = labVisuals[lab.id] || {number: String(index + 1).padStart(2, '0'), glyph: '✦', competency: 'Engineering'};
     const objectiveCount = Array.isArray(lab.objectives) ? lab.objectives.length : 0;
     return `
-      <button class="labCard lab-${escapeHtml(lab.id)}" type="button" data-id="${escapeHtml(lab.id)}" aria-label="Open ${escapeHtml(lab.title)}, ${escapeHtml(lab.level)}, ${lab.estimated_minutes} minutes">
+      <button class="labCard lab-${escapeHtml(lab.id)} ${record.status ? `hasProgress ${escapeHtml(record.status)}` : ''}" type="button" data-id="${escapeHtml(lab.id)}" aria-label="${record.status === 'complete' ? 'Review' : record.status ? 'Resume' : 'Open'} ${escapeHtml(lab.title)}, ${escapeHtml(lab.level)}, ${lab.estimated_minutes} minutes">
         <span class="cardTop"><span class="labNumber">LAB ${visual.number}</span><span class="labGlyph" aria-hidden="true">${visual.glyph}</span></span>
+        ${record.status ? `<span class="progressBadge">${record.status === 'complete' ? '✓ Complete' : record.status === 'code_passed' ? 'Code passed · finish reflection' : 'In progress'}</span>` : ''}
         <span class="competency">${visual.competency}</span>
         <h3>${escapeHtml(lab.title)}</h3>
         <p>${escapeHtml(lab.summary)}</p>
         <span class="cardFoot">
           <span><b>${escapeHtml(lab.level)}</b><small>${objectiveCount} outcomes</small></span>
-          <span><b>${lab.estimated_minutes} min</b><i aria-hidden="true">↗</i></span>
+          <span><b>${record.status === 'complete' ? 'Review' : record.status ? 'Resume' : `${lab.estimated_minutes} min`}</b><i aria-hidden="true">↗</i></span>
         </span>
       </button>`;
   }).join('');
@@ -150,6 +223,7 @@ async function loadLabs() {
   try {
     await resolveEnvironment();
     labs = await api('/api/v1/labs');
+    renderLearningPath();
     renderCatalog();
   } catch (error) {
     catalog.setAttribute('aria-busy', 'false');
@@ -213,13 +287,16 @@ function renderWorkspace() {
   const lab = currentLab;
   const hosted = executionMode === 'seeded_only';
   $('#hero').classList.add('hidden');
+  $('#learningPath').classList.add('hidden');
   $('#catalogWrap').classList.add('hidden');
   $('#workspace').classList.remove('hidden');
   $('#workspaceTitle').textContent = lab.title;
   $('#labMeta').innerHTML = `<span></span>${escapeHtml(lab.level)} · version ${escapeHtml(lab.version)}`;
   $('#instructions').innerHTML = renderInstructions(lab.instructions);
   $('#objectives').innerHTML = lab.objectives.map((objective, index) => `<li><span aria-hidden="true">${String(index + 1).padStart(2, '0')}</span><p>${escapeHtml(objective.description)}</p></li>`).join('');
-  $('#source').value = lab.starter;
+  const record = readJournal().labs[lab.id] || {};
+  const draft = record.draft || {};
+  $('#source').value = draft.source || lab.starter;
   $('#source').readOnly = hosted;
   $('#editorMode').textContent = hosted ? 'READ-ONLY DEMO' : 'EDITABLE';
   $('#editorMode').classList.toggle('readonly', hosted);
@@ -227,9 +304,9 @@ function renderWorkspace() {
     ? '<span aria-hidden="true">ⓘ</span><span><b>Hosted safety mode.</b> This editor displays server-owned variants only. Use “Load prepared repair” to complete the judge flow; free-form editing is available locally.</span>'
     : '<span aria-hidden="true">⌨</span><span>Local fixed-lab workspace · Press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> to evaluate.</span>';
   $('#transferLabel').textContent = `Transfer · ${lab.transfer.question}`;
-  $('#prediction').value = '';
-  $('#explanation').value = '';
-  $('#transfer').value = '';
+  $('#prediction').value = draft.prediction || '';
+  $('#explanation').value = draft.explanation || '';
+  $('#transfer').value = draft.transfer || '';
   $('#explanationError').textContent = '';
   $('#transferError').textContent = '';
   $('#explanation').removeAttribute('aria-invalid');
@@ -241,10 +318,13 @@ function renderWorkspace() {
   $('#mastery').textContent = '';
   $('#exportPortfolio').classList.add('hidden');
   $('#portfolioDisclosure').classList.add('hidden');
-  $('#stateText').textContent = hosted ? 'Hosted demo · prepared variants' : 'Ready for your prediction';
+  $('#nextStep').classList.add('hidden');
+  $('#nextStep').textContent = '';
+  $('#stateText').textContent = record.status ? 'Saved progress restored from this browser' : hosted ? 'Hosted demo · prepared variants' : 'Ready for your prediction';
   attempt = null;
-  lastEval = null;
-  setStep(1);
+  lastEval = record.latestEvaluation || null;
+  if (lastEval) renderEvidence(lastEval);
+  setStep(record.status === 'complete' ? 4 : record.status === 'code_passed' ? 3 : lastEval ? 2 : 1, record.status === 'complete');
   setBusy(false);
   requestAnimationFrame(() => $('#workspaceTitle').focus());
   window.scrollTo({top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
@@ -259,6 +339,17 @@ async function openLab(id, launcher = document.activeElement) {
     await resolveEnvironment();
     currentLab = await api(`/api/v1/labs/${id}`);
     renderWorkspace();
+    const record = readJournal().labs[id] || {};
+    if (record.attemptId) {
+      try {
+        const files = await api(`/api/v1/attempts/${record.attemptId}/files`);
+        attempt = {id: record.attemptId};
+        if (files.files?.[0]?.content) $('#source').value = files.files[0].content;
+        $('#stateText').textContent = 'Attempt resumed · your evidence is ready';
+      } catch {
+        updateProgress(id, {attemptId: null});
+      }
+    }
   } catch (error) {
     showPageError('The selected lab could not open.', () => openLab(id, launcher));
     toast(safeMessage(error));
@@ -273,6 +364,7 @@ async function ensureAttempt() {
       method: 'POST',
       body: JSON.stringify({lab_id: currentLab.id, prediction: $('#prediction').value}),
     });
+    updateProgress(currentLab.id, {attemptId: attempt.id, status: 'started'});
   }
   return attempt;
 }
@@ -309,6 +401,12 @@ async function run() {
       method: 'PUT', body: JSON.stringify({source: $('#source').value}),
     });
     lastEval = await api(`/api/v1/attempts/${attempt.id}/evaluations`, {method: 'POST'});
+    const previous = readJournal().labs[currentLab.id] || {};
+    updateProgress(currentLab.id, {
+      status: lastEval.status === 'passed' ? 'code_passed' : 'started',
+      evaluations: Number(previous.evaluations || 0) + 1,
+      latestEvaluation: lastEval,
+    });
     renderEvidence(lastEval);
     setStep(lastEval.status === 'passed' ? 3 : 2);
     $('#stateText').textContent = lastEval.status === 'passed' ? 'Code outcomes demonstrated' : 'Evidence ready · inspect next step';
@@ -329,6 +427,8 @@ async function hint() {
   setBusy(true, 'hint');
   try {
     const response = await api(`/api/v1/attempts/${attempt.id}/hints`, {method: 'POST'});
+    const previous = readJournal().labs[currentLab.id] || {};
+    updateProgress(currentLab.id, {hints: Number(previous.hints || 0) + 1});
     const citations = (response.evidence_citations || []).map(citation => `<code>${escapeHtml(citation)}</code>`).join('');
     $('#feedback').innerHTML = `
       <div class="feedbackHead"><span aria-hidden="true">✦</span><b>Hint ${response.hint_level}</b></div>
@@ -352,6 +452,7 @@ async function loadPassing() {
   try {
     const response = await api(`/api/v1/labs/${currentLab.id}/demo-repair`);
     $('#source').value = response.source;
+    saveDraft();
     $('#stateText').textContent = 'Prepared repair loaded · ready to test';
     toast('Prepared learner repair loaded');
   } catch (error) {
@@ -388,6 +489,7 @@ async function submitLearning() {
     const response = await api(`/api/v1/attempts/${attempt.id}/learning`, {
       method: 'POST', body: JSON.stringify({explanation, transfer_answer: transfer}),
     });
+    updateProgress(currentLab.id, {status: response.complete ? 'complete' : (lastEval?.status === 'passed' ? 'code_passed' : 'started')});
     const demonstrated = response.code_objectives.filter(objective => objective.demonstrated).length;
     const objectiveEvidence = response.code_objectives.map(objective => {
       const citations = (lastEval?.evidence || [])
@@ -418,6 +520,15 @@ async function submitLearning() {
     }
     setStep(response.complete ? 4 : 3, response.complete);
     $('#stateText').textContent = response.complete ? 'Lab complete · mastery recorded' : 'Learning evidence checked · continue';
+    try {
+      const recommendations = await api(`/api/v1/pathways/recommendations?attempt_id=${encodeURIComponent(attempt.id)}`);
+      renderNextStep(recommendations[0], response.complete);
+    } catch {
+      const order = ['function-calling', 'rag', 'evaluation', 'tool-agent', 'secure-agent', 'reliability'];
+      const current = order.indexOf(currentLab.id);
+      const labId = response.complete ? order[Math.min(current + 1, order.length - 1)] : currentLab.id;
+      renderNextStep({lab_id: labId, reason: response.complete ? 'Continue to the adjacent production skill.' : 'Retry the unresolved objective with the latest executed evidence.'}, response.complete);
+    }
     toast(response.complete ? 'Mastery evidence is ready' : 'Keep going—each dimension is separate');
   } catch (error) {
     const message = safeMessage(error);
@@ -427,6 +538,15 @@ async function submitLearning() {
   } finally {
     setBusy(false);
   }
+}
+
+function renderNextStep(recommendation, complete) {
+  if (!recommendation) return;
+  const lab = labs.find(item => item.id === recommendation.lab_id) || currentLab;
+  const host = $('#nextStep');
+  host.classList.remove('hidden');
+  host.innerHTML = `<div><p class="panelKicker">${complete ? 'YOUR NEXT MOVE' : 'TARGETED PRACTICE'}</p><h3 id="nextStepTitle">${complete ? 'Keep the momentum.' : 'Close the evidence gap.'}</h3><p>${escapeHtml(recommendation.reason)}</p></div><button class="primary" type="button" data-next-lab="${escapeHtml(lab.id)}">${lab.id === currentLab.id ? 'Retry this lab' : `Start ${escapeHtml(lab.title)}`} <span aria-hidden="true">→</span></button>`;
+  host.querySelector('[data-next-lab]').onclick = event => openLab(event.currentTarget.dataset.nextLab, event.currentTarget);
 }
 
 async function exportPortfolio() {
@@ -493,6 +613,13 @@ async function resetActive() {
     await api('/api/v1/demo/reset', {
       method: 'POST', body: JSON.stringify({attempt_id: attempt?.id || null}),
     });
+    if (currentLab) {
+      const journal = readJournal();
+      delete journal.labs[currentLab.id];
+      writeJournal(journal);
+      renderLearningPath();
+      renderCatalog();
+    }
     if (currentLab) renderWorkspace();
     toast(hadAttempt ? 'Active attempt reset' : 'Lab returned to its starter state');
   } catch (error) {
@@ -508,7 +635,10 @@ function showCatalog() {
   if (busy) return;
   $('#workspace').classList.add('hidden');
   $('#hero').classList.remove('hidden');
+  $('#learningPath').classList.remove('hidden');
   $('#catalogWrap').classList.remove('hidden');
+  renderLearningPath();
+  renderCatalog();
   requestAnimationFrame(() => {
     if (lastLauncher && document.contains(lastLauncher)) lastLauncher.focus();
     else $('#catalogTitle').focus();
@@ -551,6 +681,9 @@ document.addEventListener('DOMContentLoaded', () => {
       event.preventDefault();
       run();
     }
+  });
+  ['#source', '#prediction', '#explanation', '#transfer'].forEach(selector => {
+    $(selector).addEventListener('input', saveDraft);
   });
   $('#explanation').addEventListener('input', () => {
     if ($('#explanation').value.trim().length >= 20) {
